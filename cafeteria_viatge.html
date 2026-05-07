@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>☕ Cafeteria Viatge</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --verd: #1D9E75;
+    --verd-fosc: #0F6E56;
+    --verd-clar: #E1F5EE;
+    --verd-mig: #5DCAA5;
+    --marró: #6B3F2A;
+    --crema: #FDF6EE;
+    --crema-fosc: #F5E9D8;
+    --text: #1C1410;
+    --text-sec: #7A6458;
+    --vora: #DDD0C4;
+    --vermell: #C0392B;
+    --vermell-clar: #FCEBEB;
+    --radi: 16px;
+    --radi-sm: 10px;
+  }
+  html { background: var(--crema); }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--crema);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 24px;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--marró);
+    color: white;
+    text-align: center;
+    padding: 18px 16px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header h1 { font-family: 'DM Serif Display', serif; font-size: 24px; font-weight: 400; letter-spacing: 0.5px; }
+  .header p { font-size: 12px; opacity: 0.75; margin-top: 2px; }
+
+  /* RECAUDAT */
+  .recaudat-bar {
+    background: var(--verd-fosc);
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+  .recaudat-bar strong { font-size: 16px; font-weight: 600; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--crema-fosc);
+    border-bottom: 1px solid var(--vora);
+    position: sticky;
+    top: 72px;
+    z-index: 40;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px 4px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-sec);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab.actiu {
+    color: var(--marró);
+    border-bottom-color: var(--marró);
+    background: var(--crema);
+  }
+
+  /* PANELLS */
+  .panell { display: none; padding: 14px 12px; }
+  .panell.actiu { display: block; }
+
+  /* CAFÈS GRID */
+  .cafes-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .cafe-btn {
+    background: white;
+    border: 1.5px solid var(--vora);
+    border-radius: var(--radi);
+    padding: 14px 10px 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .cafe-btn:active { transform: scale(0.95); background: var(--crema-fosc); }
+  .cafe-emoji { font-size: 26px; display: block; margin-bottom: 5px; }
+  .cafe-nom { font-size: 13px; font-weight: 500; color: var(--text); display: block; line-height: 1.3; }
+  .cafe-preu { font-size: 14px; font-weight: 600; color: var(--verd-fosc); margin-top: 3px; display: block; }
+
+  /* PEDIDO */
+  .seccio-title { font-size: 11px; font-weight: 600; color: var(--text-sec); text-transform: uppercase; letter-spacing: 0.8px; margin: 0 0 8px; }
+  .pedido-card {
+    background: white;
+    border: 1px solid var(--vora);
+    border-radius: var(--radi);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .pedido-buit { text-align: center; padding: 24px 16px; color: var(--text-sec); font-size: 14px; }
+  .pedido-linia {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--crema-fosc);
+  }
+  .pedido-linia:last-child { border-bottom: none; }
+  .pl-emoji { font-size: 18px; width: 26px; text-align: center; flex-shrink: 0; }
+  .pl-nom { flex: 1; font-size: 13px; color: var(--text); line-height: 1.3; }
+  .pl-controls { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .qty-btn {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    border: 1.5px solid var(--vora);
+    background: var(--crema);
+    cursor: pointer;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text);
+    font-weight: 300;
+    transition: all 0.1s;
+  }
+  .qty-btn:active { background: var(--crema-fosc); transform: scale(0.9); }
+  .qty-num { font-size: 14px; font-weight: 600; width: 20px; text-align: center; color: var(--text); }
+  .pl-subtotal { font-size: 13px; font-weight: 600; color: var(--text); min-width: 46px; text-align: right; flex-shrink: 0; }
+
+  /* TOTAL */
+  .total-fila {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px;
+    background: var(--crema-fosc);
+    border-radius: var(--radi);
+    margin-bottom: 14px;
+  }
+  .total-label { font-size: 15px; color: var(--text-sec); }
+  .total-valor { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--text); }
+
+  /* COBRAMENT */
+  .cobrament-title { font-size: 13px; color: var(--text-sec); margin-bottom: 8px; }
+  .bitllets-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .bitllet-btn {
+    background: white;
+    border: 1.5px solid var(--vora);
+    border-radius: var(--radi-sm);
+    padding: 10px 4px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .bitllet-btn:active { transform: scale(0.94); }
+  .bitllet-btn.seleccionat { border: 2.5px solid var(--verd); background: var(--verd-clar); color: var(--verd-fosc); }
+
+  .input-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .input-wrap span { font-size: 20px; color: var(--text-sec); font-weight: 300; }
+  .input-wrap input {
+    flex: 1;
+    padding: 11px 14px;
+    font-size: 20px;
+    font-family: 'DM Sans', sans-serif;
+    border: 1.5px solid var(--vora);
+    border-radius: var(--radi-sm);
+    background: white;
+    color: var(--text);
+    text-align: right;
+    outline: none;
+  }
+  .input-wrap input:focus { border-color: var(--verd); }
+
+  /* CANVI */
+  .canvi-card {
+    border-radius: var(--radi);
+    padding: 14px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .canvi-card.ok { background: var(--verd-clar); border: 1px solid var(--verd-mig); }
+  .canvi-card.err { background: var(--vermell-clar); border: 1px solid #F09595; }
+  .canvi-card.exacte { background: var(--crema-fosc); border: 1px solid var(--vora); }
+  .canvi-text { font-size: 12px; font-weight: 500; margin-bottom: 2px; }
+  .canvi-text.ok { color: var(--verd-fosc); }
+  .canvi-text.err { color: var(--vermell); }
+  .canvi-text.exacte { color: var(--text-sec); }
+  .canvi-valor { font-family: 'DM Serif Display', serif; font-size: 38px; }
+  .canvi-valor.ok { color: var(--verd-fosc); }
+  .canvi-valor.err { color: var(--vermell); }
+  .canvi-valor.exacte { color: var(--text-sec); }
+
+  /* BOTONS */
+  .btn-cobrar {
+    width: 100%; padding: 15px;
+    border-radius: var(--radi);
+    border: none;
+    background: var(--verd);
+    color: white;
+    font-size: 17px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    margin-bottom: 8px;
+    transition: all 0.15s;
+  }
+  .btn-cobrar:hover { background: var(--verd-fosc); }
+  .btn-cobrar:active { transform: scale(0.98); }
+  .btn-cobrar:disabled { background: var(--vora); color: var(--text-sec); cursor: not-allowed; transform: none; }
+  .btn-cancel {
+    width: 100%; padding: 11px;
+    border-radius: var(--radi-sm);
+    border: 1.5px solid var(--vora);
+    background: transparent;
+    color: var(--text-sec);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+  }
+  .btn-cancel:active { background: var(--crema-fosc); }
+
+  /* PREUS CONFIGURACIÓ */
+  .preu-item {
+    background: white;
+    border: 1px solid var(--vora);
+    border-radius: var(--radi);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .preu-emoji { font-size: 22px; flex-shrink: 0; }
+  .preu-nom { flex: 1; font-size: 14px; font-weight: 500; color: var(--text); }
+  .preu-input-wrap { display: flex; align-items: center; gap: 4px; }
+  .preu-input-wrap span { font-size: 14px; color: var(--text-sec); }
+  .preu-input {
+    width: 62px;
+    padding: 7px 8px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    border: 1.5px solid var(--vora);
+    border-radius: var(--radi-sm);
+    text-align: right;
+    color: var(--text);
+    background: var(--crema);
+    outline: none;
+  }
+  .preu-input:focus { border-color: var(--marró); background: white; }
+
+  .btn-guardar-preus {
+    width: 100%; padding: 13px;
+    border-radius: var(--radi);
+    border: none;
+    background: var(--marró);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .btn-guardar-preus:active { opacity: 0.85; }
+  .missatge-guardat {
+    text-align: center;
+    color: var(--verd-fosc);
+    font-size: 13px;
+    margin-top: 8px;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .missatge-guardat.visible { opacity: 1; }
+
+  /* RESUM DIA */
+  .resum-card {
+    background: white;
+    border: 1px solid var(--vora);
+    border-radius: var(--radi);
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+  .resum-total-gran { font-family: 'DM Serif Display', serif; font-size: 42px; color: var(--verd-fosc); text-align: center; margin: 8px 0 4px; }
+  .resum-total-label { font-size: 13px; color: var(--text-sec); text-align: center; margin-bottom: 16px; }
+  .resum-linia { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--crema-fosc); font-size: 14px; }
+  .resum-linia:last-child { border-bottom: none; }
+  .resum-linia .nom { color: var(--text); }
+  .resum-linia .vals { color: var(--text-sec); font-size: 13px; }
+  .btn-reset {
+    width: 100%; padding: 11px;
+    border-radius: var(--radi-sm);
+    border: 1.5px solid #F09595;
+    background: transparent;
+    color: var(--vermell);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  /* ÈXIT OVERLAY */
+  .overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(28,20,16,0.55);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200;
+    padding: 20px;
+  }
+  .overlay-inner {
+    background: white;
+    border-radius: 24px;
+    padding: 32px 24px;
+    text-align: center;
+    width: 100%;
+    max-width: 320px;
+    animation: popIn 0.25s ease;
+  }
+  @keyframes popIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .overlay-emoji { font-size: 60px; }
+  .overlay-title { font-family: 'DM Serif Display', serif; font-size: 26px; margin: 10px 0 6px; color: var(--text); }
+  .overlay-sub { font-size: 14px; color: var(--text-sec); margin-bottom: 24px; line-height: 1.5; }
+  .overlay-canvi { font-family: 'DM Serif Display', serif; font-size: 36px; color: var(--verd-fosc); margin-bottom: 6px; }
+  .overlay-canvi-label { font-size: 13px; color: var(--text-sec); margin-bottom: 18px; }
+  .btn-seg { padding: 13px 40px; background: var(--verd); color: white; border: none; border-radius: var(--radi); font-size: 15px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>☕ Cafeteria del Viatge</h1>
+  <p>Recaptació per al viatge de fi de curs</p>
+</div>
+
+<div class="recaudat-bar">
+  <span>💰 Recaptat avui</span>
+  <strong id="recaudat">0,00 €</strong>
+</div>
+
+<div class="tabs">
+  <div class="tab actiu" onclick="canviTab('venda')">Venda</div>
+  <div class="tab" onclick="canviTab('preus')">Preus</div>
+  <div class="tab" onclick="canviTab('resum')">Resum</div>
+</div>
+
+<!-- PANELL VENDA -->
+<div class="panell actiu" id="tab-venda">
+  <div class="seccio-title">Selecciona els cafès</div>
+  <div class="cafes-grid" id="cafes-grid"></div>
+
+  <div class="seccio-title">Comanda actual</div>
+  <div class="pedido-card">
+    <div id="pedido-contingut"><div class="pedido-buit">Toca un cafè per afegir-lo ☝️</div></div>
+    <div id="total-fila" style="display:none">
+      <div style="height:1px;background:var(--crema-fosc)"></div>
+      <div style="padding:10px 12px">
+        <div class="total-fila" style="margin:0">
+          <span class="total-label">Total a pagar</span>
+          <span class="total-valor" id="total-valor">0,00 €</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cobrament-section" style="display:none">
+    <div class="seccio-title">Diners lliurats</div>
+    <div class="cobrament-title">Toca el bitllet o moneda:</div>
+    <div class="bitllets-grid">
+      <button class="bitllet-btn" onclick="selBitllet(0.5,this)">0,50 €</button>
+      <button class="bitllet-btn" onclick="selBitllet(1,this)">1 €</button>
+      <button class="bitllet-btn" onclick="selBitllet(2,this)">2 €</button>
+      <button class="bitllet-btn" onclick="selBitllet(5,this)">5 €</button>
+      <button class="bitllet-btn" onclick="selBitllet(10,this)">10 €</button>
+      <button class="bitllet-btn" onclick="selBitllet(20,this)">20 €</button>
+      <button class="bitllet-btn" onclick="selBitllet(50,this)">50 €</button>
+      <button class="bitllet-btn" onclick="selBitllet(0,this)">Altre</button>
+    </div>
+    <div class="input-wrap">
+      <span>€</span>
+      <input type="number" id="diners-input" min="0" step="0.01" placeholder="0,00" oninput="calcCanvi()" />
+    </div>
+    <div id="canvi-wrap"></div>
+    <button class="btn-cobrar" id="btn-cobrar" onclick="cobrar()" disabled>Cobrar</button>
+    <button class="btn-cancel" onclick="netejar()">Cancel·lar i tornar a començar</button>
+  </div>
+</div>
+
+<!-- PANELL PREUS -->
+<div class="panell" id="tab-preus">
+  <div class="seccio-title">Configura els preus</div>
+  <div id="preus-lista"></div>
+  <button class="btn-guardar-preus" onclick="guardarPreus()">Guardar preus</button>
+  <div class="missatge-guardat" id="msg-guardat">✓ Preus guardats correctament</div>
+</div>
+
+<!-- PANELL RESUM -->
+<div class="panell" id="tab-resum">
+  <div class="seccio-title">Resum del dia</div>
+  <div class="resum-card">
+    <div class="resum-total-gran" id="resum-total">0,00 €</div>
+    <div class="resum-total-label">Total recaptat</div>
+    <div id="resum-detall"></div>
+  </div>
+  <button class="btn-reset" onclick="resetDia()">🗑️ Reiniciar el dia</button>
+</div>
+
+<!-- OVERLAY ÈXIT -->
+<div class="overlay" id="overlay" style="display:none">
+  <div class="overlay-inner">
+    <div class="overlay-emoji">🎉</div>
+    <div class="overlay-title">Cobrat!</div>
+    <div id="overlay-canvi-wrap"></div>
+    <div class="overlay-sub" id="overlay-sub"></div>
+    <button class="btn-seg" onclick="seguentClient()">Següent client</button>
+  </div>
+</div>
+
+<script>
+const CAFES_INICI = [
+  { nom: "Cafè sol",                   emoji: "☕", preu: 1.00 },
+  { nom: "Cafè descafeïnat",           emoji: "☕", preu: 1.00 },
+  { nom: "Cafè amb llet",              emoji: "🥛", preu: 1.20 },
+  { nom: "Tallat",                     emoji: "☕", preu: 1.10 },
+  { nom: "Cafè amb llet d'avena",      emoji: "🌾", preu: 1.50 },
+  { nom: "Cafè amb llet sense lactosa",emoji: "🥛", preu: 1.30 },
+  { nom: "Tallat d'avena",             emoji: "🌾", preu: 1.40 },
+  { nom: "Tallat sense lactosa",       emoji: "☕", preu: 1.20 },
+  { nom: "Cafè amb gel",               emoji: "🧊", preu: 1.50 },
+];
+
+let cafes = JSON.parse(localStorage.getItem('cafes_preus') || 'null') || CAFES_INICI;
+let vendes = JSON.parse(localStorage.getItem('vendes_dia') || '{}');
+let pedido = {};
+let dinerals = 0;
+let totalRecaptat = parseFloat(localStorage.getItem('total_recaptat') || '0');
+
+function fmt(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
+function fmtNum(n) { return n.toFixed(2).replace('.', ','); }
+
+function desar() {
+  localStorage.setItem('cafes_preus', JSON.stringify(cafes));
+  localStorage.setItem('vendes_dia', JSON.stringify(vendes));
+  localStorage.setItem('total_recaptat', totalRecaptat.toString());
+}
+
+function actualitzarRecaptat() {
+  document.getElementById('recaudat').textContent = fmt(totalRecaptat);
+}
+
+function canviTab(nom) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('actiu', ['venda','preus','resum'][i]===nom));
+  document.querySelectorAll('.panell').forEach((p,i) => p.classList.toggle('actiu', ['tab-venda','tab-preus','tab-resum'][i]==='tab-'+nom));
+  if (nom === 'preus') renderPreus();
+  if (nom === 'resum') renderResum();
+}
+
+// ---- VENDA ----
+function renderCafes() {
+  document.getElementById('cafes-grid').innerHTML = cafes.map((c,i) => `
+    <button class="cafe-btn" onclick="afegir(${i})">
+      <span class="cafe-emoji">${c.emoji}</span>
+      <span class="cafe-nom">${c.nom}</span>
+      <span class="cafe-preu">${fmt(c.preu)}</span>
+    </button>
+  `).join('');
+}
+
+function afegir(i) { pedido[i] = (pedido[i]||0)+1; renderPedido(); }
+function canviarQty(i, d) {
+  pedido[i] = (pedido[i]||0)+d;
+  if (pedido[i]<=0) delete pedido[i];
+  renderPedido();
+}
+
+function getTotal() {
+  return Object.entries(pedido).reduce((s,[k,q])=>s+cafes[k].preu*q, 0);
+}
+
+function renderPedido() {
+  const keys = Object.keys(pedido);
+  const cont = document.getElementById('pedido-contingut');
+  const tFila = document.getElementById('total-fila');
+  const cobSec = document.getElementById('cobrament-section');
+
+  if (!keys.length) {
+    cont.innerHTML = '<div class="pedido-buit">Toca un cafè per afegir-lo ☝️</div>';
+    tFila.style.display = 'none';
+    cobSec.style.display = 'none';
+    return;
+  }
+  cont.innerHTML = keys.map(k => {
+    const c = cafes[k]; const q = pedido[k];
+    return `<div class="pedido-linia">
+      <span class="pl-emoji">${c.emoji}</span>
+      <span class="pl-nom">${c.nom}</span>
+      <div class="pl-controls">
+        <button class="qty-btn" onclick="canviarQty(${k},-1)">−</button>
+        <span class="qty-num">${q}</span>
+        <button class="qty-btn" onclick="canviarQty(${k},1)">+</button>
+      </div>
+      <span class="pl-subtotal">${fmt(c.preu*q)}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('total-valor').textContent = fmt(getTotal());
+  tFila.style.display = 'block';
+  cobSec.style.display = 'block';
+
+  dinerals = 0;
+  document.getElementById('diners-input').value = '';
+  document.getElementById('canvi-wrap').innerHTML = '';
+  document.getElementById('btn-cobrar').disabled = true;
+  document.querySelectorAll('.bitllet-btn').forEach(b=>b.classList.remove('seleccionat'));
+}
+
+function selBitllet(val, btn) {
+  document.querySelectorAll('.bitllet-btn').forEach(b=>b.classList.remove('seleccionat'));
+  if (val === 0) {
+    document.getElementById('diners-input').value = '';
+    document.getElementById('diners-input').focus();
+    dinerals = 0;
+    calcCanvi();
+    return;
+  }
+  btn.classList.add('seleccionat');
+  document.getElementById('diners-input').value = fmtNum(val);
+  dinerals = val;
+  calcCanvi();
+}
+
+function calcCanvi() {
+  dinerals = parseFloat(document.getElementById('diners-input').value)||0;
+  const total = getTotal();
+  const canvi = Math.round((dinerals-total)*100)/100;
+  const wrap = document.getElementById('canvi-wrap');
+  const btn = document.getElementById('btn-cobrar');
+  if (dinerals===0) { wrap.innerHTML=''; btn.disabled=true; return; }
+  if (canvi<0) {
+    wrap.innerHTML=`<div class="canvi-card err"><div class="canvi-text err">Falten diners</div><div class="canvi-valor err">−${fmt(Math.abs(canvi))}</div></div>`;
+    btn.disabled=true;
+  } else if (canvi===0) {
+    wrap.innerHTML=`<div class="canvi-card exacte"><div class="canvi-text exacte">Pagament exacte</div><div class="canvi-valor exacte">Sense canvi</div></div>`;
+    btn.disabled=false;
+  } else {
+    wrap.innerHTML=`<div class="canvi-card ok"><div class="canvi-text ok">Canvi a retornar</div><div class="canvi-valor ok">${fmt(canvi)}</div></div>`;
+    btn.disabled=false;
+  }
+}
+
+function cobrar() {
+  const total = getTotal();
+  const canvi = Math.round((dinerals-total)*100)/100;
+  totalRecaptat = Math.round((totalRecaptat+total)*100)/100;
+  Object.entries(pedido).forEach(([k,q]) => {
+    vendes[k] = (vendes[k]||0)+q;
+  });
+  desar();
+  actualitzarRecaptat();
+
+  const cw = document.getElementById('overlay-canvi-wrap');
+  if (canvi>0) {
+    cw.innerHTML=`<div class="overlay-canvi">${fmt(canvi)}</div><div class="overlay-canvi-label">de canvi a retornar</div>`;
+  } else {
+    cw.innerHTML=`<div style="font-size:13px;color:#7A6458;margin-bottom:6px">Pagament exacte</div>`;
+  }
+  document.getElementById('overlay-sub').textContent = `Total cobrat: ${fmt(total)}`;
+  document.getElementById('overlay').style.display='flex';
+}
+
+function seguentClient() {
+  document.getElementById('overlay').style.display='none';
+  netejar();
+}
+
+function netejar() {
+  pedido={};
+  dinerals=0;
+  renderPedido();
+}
+
+// ---- PREUS ----
+function renderPreus() {
+  document.getElementById('preus-lista').innerHTML = cafes.map((c,i)=>`
+    <div class="preu-item">
+      <span class="preu-emoji">${c.emoji}</span>
+      <span class="preu-nom">${c.nom}</span>
+      <div class="preu-input-wrap">
+        <input type="number" class="preu-input" id="preu-${i}" value="${fmtNum(c.preu)}" min="0" step="0.10" />
+        <span>€</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function guardarPreus() {
+  cafes.forEach((c,i)=>{
+    const v = parseFloat(document.getElementById('preu-'+i).value)||0;
+    cafes[i].preu = Math.round(v*100)/100;
+  });
+  desar();
+  renderCafes();
+  const m = document.getElementById('msg-guardat');
+  m.classList.add('visible');
+  setTimeout(()=>m.classList.remove('visible'), 2500);
+}
+
+// ---- RESUM ----
+function renderResum() {
+  document.getElementById('resum-total').textContent = fmt(totalRecaptat);
+  const d = document.getElementById('resum-detall');
+  const keys = Object.keys(vendes).filter(k=>vendes[k]>0);
+  if (!keys.length) { d.innerHTML='<div style="text-align:center;padding:12px;color:var(--text-sec);font-size:14px">Encara no hi ha vendes avui</div>'; return; }
+  d.innerHTML = keys.map(k=>{
+    const c = cafes[k]||{nom:'Cafè #'+k, preu:0, emoji:'☕'};
+    const q = vendes[k];
+    const sub = Math.round(c.preu*q*100)/100;
+    return `<div class="resum-linia"><span class="nom">${c.emoji} ${c.nom}</span><span class="vals">${q} × ${fmt(c.preu)} = <strong>${fmt(sub)}</strong></span></div>`;
+  }).join('');
+}
+
+function resetDia() {
+  if (!confirm('Segur que vols reiniciar el dia? Es perdrà tot el registre.')) return;
+  vendes={};
+  totalRecaptat=0;
+  desar();
+  actualitzarRecaptat();
+  renderResum();
+  netejar();
+}
+
+// INIT
+renderCafes();
+actualitzarRecaptat();
+</script>
+</body>
+</html>
